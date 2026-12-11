@@ -45,6 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check React Native template setup
+        run: sh tests/clone-template.sh
       - name: Check skill structure and frontmatter
         run: |
           status=0
