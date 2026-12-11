@@ -22,13 +22,18 @@ case "$PROJECT_NAME" in
   react-native)
     # The React Native repository is a monorepo (CLI + packages + template
     # infrastructure); apps are generated with its official CLI, not cloned.
-    npx create-spezivibe-app "$DESTINATION"
-    # The generator can exit 0 even when cancelled — trust the filesystem, not
-    # the exit code.
-    if [ ! -d "$DESTINATION" ]; then
-      echo "create-spezivibe-app did not create $DESTINATION (cancelled or failed)." >&2
+    if [ -e "$DESTINATION" ] || [ -L "$DESTINATION" ]; then
+      echo "Destination already exists: $DESTINATION. Choose a new path for the app." >&2
       exit 1
     fi
+    npx create-spezivibe-app "$DESTINATION"
+    # The generator can exit 0 on cancellation. Check the Expo app it produced.
+    for file in package.json app.config.js app/_layout.tsx; do
+      if [ ! -f "$DESTINATION/$file" ] || [ ! -s "$DESTINATION/$file" ]; then
+        echo "React Native generation was cancelled or incomplete: expected $DESTINATION/$file." >&2
+        exit 1
+      fi
+    done
     echo ""
     echo "Generated a SpeziVibe React Native app in $DESTINATION."
     echo "Before pushing, create your own repository and add it as 'origin':"
